@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f4f9;
+        }
+
+        .calculator-container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            width: 300px;
+            /* Simulating the main block of content (template inheritance) */
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* Display Area (Input Field) */
+        #display {
+            width: 100%;
+            padding: 15px 10px;
+            margin-bottom: 15px;
+            font-size: 2em;
+            text-align: right;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            background-color: #eee;
+        }
+
+        /* Button Grid */
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 15px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            background-color: #e0e0e0;
+        }
+
+        .btn:hover {
+            background-color: #d1d1d1;
+        }
+
+        /* Operator Buttons */
+        .btn.operator {
+            background-color: #ff9500;
+            color: white;
+        }
+
+        .btn.operator:hover {
+            background-color: #e08c00;
+        }
+
+        /* Clear Button */
+        .btn.clear {
+            background-color: #ff3b30;
+            color: white;
+        }
+
+        .btn.clear:hover {
+            background-color: #e03228;
+        }
+
+        /* Equals Button */
+        .btn.equals {
+            background-color: #4cd964;
+            color: white;
+            grid-column: span 2; /* Make equals button span two columns */
+        }
+
+        .btn.equals:hover {
+            background-color: #42c057;
+        }
+
+        /* Conditional Result Display (Simulating {% if result %}) */
+        .result-message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #d9edf7;
+            border: 1px solid #bce8f1;
+            color: #31708f;
+            text-align: center;
+            /* This is the key: initially hidden and shown by JS */
+            display: none; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="calculator-container">
+        <h1>Basic Calculator</h1>
+        
+        <input type="text" id="display" value="0" disabled>
+
+        <div class="buttons-grid">
+            <button class="btn clear" onclick="clearDisplay()">AC</button>
+            <button class="btn operator" onclick="appendToDisplay('/')">/</button>
+            <button class="btn operator" onclick="appendToDisplay('*')">*</button>
+            <button class="btn operator" onclick="appendToDisplay('-')">-</button>
+
+            <button class="btn" onclick="appendToDisplay('7')">7</button>
+            <button class="btn" onclick="appendToDisplay('8')">8</button>
+            <button class="btn" onclick="appendToDisplay('9')">9</button>
+            <button class="btn operator" onclick="appendToDisplay('+')">+</button>
+
+            <button class="btn" onclick="appendToDisplay('4')">4</button>
+            <button class="btn" onclick="appendToDisplay('5')">5</button>
+            <button class="btn" onclick="appendToDisplay('6')">6</button>
+            <button class="btn" onclick="appendToDisplay('.')">.</button>
+
+            <button class="btn" onclick="appendToDisplay('1')">1</button>
+            <button class="btn" onclick="appendToDisplay('2')">2</button>
+            <button class="btn" onclick="appendToDisplay('3')">3</button>
+            <button class="btn equals" onclick="calculateResult()">=</button>
+            
+            <button class="btn" onclick="appendToDisplay('0')">0</button>
+            <button class="btn" onclick="appendToDisplay('00')">00</button>
+            
+        </div>
+        
+        <div id="result-message" class="result-message">
+            Calculation successful! Result displayed above.
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const resultMessage = document.getElementById('result-message');
+        let isResultCalculated = false;
+
+        function appendToDisplay(value) {
+            // If a result was just calculated, clear the display for a new number
+            if (isResultCalculated && !isOperator(value)) {
+                display.value = value;
+                isResultCalculated = false;
+                resultMessage.style.display = 'none'; // Hide the conditional message
+            } 
+            // Handle initial zero or append operators
+            else {
+                if (display.value === '0' && !isOperator(value)) {
+                    display.value = value;
+                } else {
+                    display.value += value;
+                }
+                isResultCalculated = false;
+                resultMessage.style.display = 'none'; // Hide message when typing
+            }
+        }
+
+        function isOperator(value) {
+            return ['+', '-', '*', '/'].includes(value);
+        }
+
+        function clearDisplay() {
+            display.value = '0';
+            isResultCalculated = false;
+            resultMessage.style.display = 'none'; // Always hide message on clear
+        }
+
+        function calculateResult() {
+            try {
+                // Use the built-in JavaScript 'eval' function to calculate the expression
+                let result = eval(display.value);
+                
+                // Fix for floating point errors (e.g., 0.1 + 0.2)
+                if (Math.abs(result) < 1e-9) { 
+                    result = 0;
+                } else if (result % 1 !== 0) {
+                    // Rounding for precision
+                    result = parseFloat(result.toFixed(10)); 
+                }
+
+                display.value = result;
+                isResultCalculated = true;
+                
+                // Show the conditional result message (Simulating Django's {% if %})
+                resultMessage.style.display = 'block'; 
+                
+            } catch (error) {
+                display.value = 'Error';
+                isResultCalculated = true;
+                resultMessage.style.display = 'block';
+                resultMessage.textContent = 'Calculation Error! Check your input.';
+                resultMessage.style.backgroundColor = '#f2dede'; /* Error styling */
+                resultMessage.style.borderColor = '#ebccd1';
+                resultMessage.style.color = '#a94442';
+            }
+        }
+    </script>
+</body>
+</html>
